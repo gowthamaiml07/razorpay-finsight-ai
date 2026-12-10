@@ -26,15 +26,30 @@ from app.services.data_generation.config import CLOUD_RUN_KEY, CLOUD_SPECS
 from app.services.data_generation.generator import DatasetGenerator
 
 
-def seed_reviewed_documents(db, merchant: str) -> None:
-    for doc in db.scalars(select(Document).where(Document.merchant_id == merchant)):
-        if not doc.storage_path or not doc.storage_path.startswith("storage/synthetic/"):
-            continue
-        content = (ROOT / doc.storage_path).read_bytes()
-        if storage.checksum(content) != doc.checksum:
-            raise RuntimeError("Synthetic document checksum mismatch.")
+def synthetic_documents(db, merchant: str):
+    return db.scalars(select(Document).where(
+        Document.merchant_id == merchant,
+        Document.storage_path.like("storage/synthetic/%"),
+    ))
+
+
+def checked_content(doc: Document) -> bytes:
+    content = (ROOT / doc.storage_path).read_bytes()
+    if storage.checksum(content) != doc.checksum:
+        raise RuntimeError("Synthetic document checksum mismatch.")
+    return content
+
+
+def publish_synthetic_documents(db, merchant: str) -> None:
+    for doc in synthetic_documents(db, merchant):
+        content = checked_content(doc)
         doc.storage_key = f"{merchant}/{doc.id}/{storage.sanitize_filename(doc.original_filename)}"
         storage.write_file(doc.storage_key, content)
+
+
+def seed_reviewed_documents(db, merchant: str) -> None:
+    for doc in synthetic_documents(db, merchant):
+        checked_content(doc)
         doc.review_status = "accepted"
         source = KnowledgeSource(
             id=new_id(), merchant_id=merchant, source_type="document", source_ref=doc.id,
@@ -58,19 +73,26 @@ def seed_reviewed_documents(db, merchant: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True)
-    parser.add_argument("--isolated-local", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--isolated-local", action="store_true")
+    modes.add_argument("--neon-database-only", action="store_true")
     args = parser.parse_args()
     url = make_url(os.environ.get("DATABASE_URL") or "sqlite://")
     loopback = (
         args.isolated_local and url.host in {"localhost", "127.0.0.1"}
         and re.fullmatch(r"finsight_phase25a1_[0-9a-f]{12}", args.database)
     )
+    neon = (url.host or "").endswith(".neon.tech") and url.query.get("sslmode") == "verify-full"
+    production = args.database == "neondb" and url.username == "neondb_owner" and bool(
+        re.fullmatch(r"ep-[a-z0-9-]+\.(?:c-\d+\.)?ap-southeast-1\.aws\.neon\.tech", url.host or "")
+    ) and "-pooler." not in (url.host or "")
+    database_only = args.neon_database_only and production and neon
     cloud = (
-        not args.isolated_local and args.database == "finsight_cloud_demo"
-        and (url.host or "").endswith(".neon.tech") and url.query.get("sslmode") == "verify-full"
+        not (args.isolated_local or args.neon_database_only)
+        and (args.database == "finsight_cloud_demo" or production) and neon
         and settings.storage_backend == "supabase"
     )
-    if url.drivername != "postgresql+psycopg" or url.database != args.database or not (loopback or cloud):
+    if url.drivername != "postgresql+psycopg" or url.database != args.database or not (loopback or cloud or database_only):
         raise SystemExit("Use the dedicated verified Neon target or a disposable Phase 25A.1 loopback database.")
 
     from app.db.session import SessionLocal
@@ -93,12 +115,16 @@ def main() -> None:
                 MerchantService(db).ensure_demo_merchant()
                 result = DatasetGenerator(
                     db, merchant_specs=CLOUD_SPECS, run_key=CLOUD_RUN_KEY,
-                    document_subdirectory=args.database,
+                    document_subdirectory="phase25c-neondb" if production else args.database,
                 ).generate()
                 print("Seed counts:", result["counts"])
             else:
                 print("Existing seed retained:", existing.counts)
             ready = db.scalar(select(DatasetRun.id).where(DatasetRun.run_key == f"{CLOUD_RUN_KEY}-reviewed"))
+            if not database_only:
+                unstored = any(not doc.storage_key for doc in synthetic_documents(db, merchant))
+                if unstored:
+                    publish_synthetic_documents(db, merchant)
             if not ready:
                 seed_reviewed_documents(db, merchant)
                 base = db.scalar(select(DatasetRun).where(DatasetRun.run_key == CLOUD_RUN_KEY))

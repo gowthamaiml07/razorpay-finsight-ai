@@ -25,14 +25,19 @@ def _remote() -> tuple[str, dict[str, str]]:
     base = (settings.supabase_url or "").rstrip("/")
     origin = urlsplit(base)
     bucket = settings.supabase_storage_bucket
-    secret = settings.supabase_service_role_key
+    secret = settings.supabase_secret_key
+    key = secret or settings.supabase_service_role_key
     if (
         origin.scheme != "https" or not origin.hostname or origin.netloc != origin.hostname
-        or origin.path or origin.query or origin.fragment or not secret
+        or origin.path or origin.query or origin.fragment or not key
+        or (secret and not re.fullmatch(r"sb_secret_[A-Za-z0-9_-]+", secret))
         or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", bucket)
     ):
         raise APIError(503, "storage_configuration_invalid", "Private file storage is unavailable.")
-    return f"{base}/storage/v1/object", {"apikey": secret, "Authorization": f"Bearer {secret}"}
+    headers = {"apikey": key}
+    if not secret:
+        headers["Authorization"] = f"Bearer {key}"
+    return f"{base}/storage/v1/object", headers
 
 
 def _failure() -> APIError:

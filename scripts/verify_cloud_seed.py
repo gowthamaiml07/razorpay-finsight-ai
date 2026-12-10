@@ -31,6 +31,10 @@ def verify_keyword_evidence(target):
             assert count == 10
             assert all(chunk.untrusted and source.document_id and embedding is None
                        for chunk, source, embedding in rows)
+            scores = retrieval._keyword_scores(rows, "synthetic", set())
+            assert len(scores) == count and all(score > 0 for score in scores.values())
+            vector_scores, trace = retrieval._vector_scores(rows, "synthetic", "hybrid")
+            assert not vector_scores and not trace["used"]
             verified = eligible.model_copy(update={"verification_status": "verified"})
             assert retrieval._candidate_chunks(merchant, verified, "synthetic", set())[1] == 0
             assert retrieval._candidate_chunks(str(uuid4()), eligible, "synthetic", set())[1] == 0

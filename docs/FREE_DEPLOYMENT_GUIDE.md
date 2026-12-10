@@ -1,6 +1,6 @@
 ﻿# Free deployment guide
 
-Phase 25A prepares the existing application for a private synthetic demonstration. Remaining Phase 24.1 enhancements are paused. The working tree has no Git metadata. A local source archive was saved under storage/local before the changes.
+The deployment preparation uses the existing application as a private synthetic demonstration. Remaining Phase 24.1 enhancements are paused. The source repository is private.
 
 Use GitHub Free for the private repository, Render Free for the combined Next.js and FastAPI HTTPS service, Neon Free for a dedicated synthetic database, and private Supabase Storage for files. Verify account plans and quota settings before provisioning.
 
@@ -20,4 +20,4 @@ Use GitHub Free for the private repository, Render Free for the combined Next.js
 
 ## Current status
 
-The same-origin image uses Render's existing HTTPS hostname. The isolated reduced synthetic seed measured 40,597,171 bytes and passed 23 financial checks. The existing development database stays local. The release still requires constrained Linux image testing and live provider checks.
+Neon holds the reduced synthetic dataset, which passed 23 financial checks. Supabase holds ten checksum-verified synthetic PDFs. The same-origin image is configured for the eventual Render HTTPS hostname. The release still requires a constrained Linux image run and hosted verification. [Current release gates](FREE_DEPLOYMENT_RELEASE_GATES.md)

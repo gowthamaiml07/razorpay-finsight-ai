@@ -19,10 +19,12 @@ services:
         value: supabase
       - key: SUPABASE_URL
         sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
+      - key: SUPABASE_SECRET_KEY
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: finsight-private
+      - key: STORAGE_MAX_OBJECT_BYTES
+        value: "33554432"
       - key: DATABASE_POOL_SIZE
         value: "3"
       - key: DATABASE_MAX_OVERFLOW
@@ -53,6 +55,8 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.1-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
       - key: GEMINI_MAX_RETRIES
         value: "1"
       - key: GEMINI_REQUESTS_PER_MINUTE

@@ -8,12 +8,15 @@ import sys
 import time
 
 
+NGINX_CONFIG = Path("/tmp/finsight-nginx.conf")
+
+
 def main() -> int:
     port = int(os.environ.get("PORT", "10000"))
     if not 1024 <= port <= 65535 or port in {3000, 8010}:
         raise SystemExit("Choose an unprivileged public port distinct from the internal listeners.")
-    config = Path("/tmp/finsight-nginx.conf")
-    config.write_text(Path("/app/deploy/same-origin.nginx.conf").read_text().replace("__PORT__", str(port)))
+    template = Path(__file__).with_name("same-origin.nginx.conf")
+    NGINX_CONFIG.write_text(template.read_text(encoding="utf-8").replace("__PORT__", str(port)), encoding="utf-8")
     stopped = False
 
     def request_stop(_signal, _frame):
@@ -34,7 +37,7 @@ def main() -> int:
             env=dict(public_env, HOSTNAME="127.0.0.1", PORT="3000", NODE_ENV="production"),
         ))
         processes.append(subprocess.Popen(
-            ["nginx", "-c", str(config), "-g", "daemon off;"], env=public_env,
+            ["nginx", "-e", "stderr", "-c", str(NGINX_CONFIG), "-g", "daemon off;"], env=public_env,
         ))
         while not stopped:
             if any(process.poll() is not None for process in processes):

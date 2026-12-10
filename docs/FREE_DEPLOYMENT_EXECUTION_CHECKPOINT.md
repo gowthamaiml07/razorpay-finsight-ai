@@ -30,3 +30,19 @@ The backend passed 367 regression tests, including authentication, SSE, document
 Dashboard, Assistant and backend health returned HTTP 200 against the retained development services. Windows opened Dashboard and Assistant. PostgreSQL returned zero active simulators. Listeners on 3000, 8010 and 5432 stayed running, and port 8000 was left untouched.
 
 The Phase 25A.1 release gates supersede the earlier same-site domain requirement. Linux image, peak memory and live provider verification remain pending. See [release gates](FREE_DEPLOYMENT_RELEASE_GATES.md).
+
+## Phase 25C Neon verification
+
+The direct Neon Singapore endpoint authenticated with certificate verification and channel binding. The verified database and role were `neondb` and `neondb_owner`. The migration reached `a22b1c2d3e4f`. The reduced seed passed all 23 financial checks and the second run retained the dataset. PostgreSQL measured 40,910,848 bytes. Keyword retrieval and tenant isolation passed. A rolled-back pgvector 0.8.7 probe confirmed compatibility. The ten synthetic document files await private Supabase upload. Render was not deployed. [Neon results and handoff](FREE_DEPLOYMENT_NEON.md)
+
+## Phase 25D private storage verification
+
+The new Supabase secret key authenticated through the apikey header. The private 32 MiB bucket accepted the application uploads. All ten synthetic PDF checksums matched the persisted Neon mappings and owner downloads. Anonymous object access and cross-merchant document and report access were denied. CSV, XLSX and PDF report probes passed and were removed after verification. Render deployment and hosted browser and restart checks remain pending. [Supabase verification](FREE_DEPLOYMENT_SUPABASE.md)
+
+## Phase 25E.1 source verification
+
+The final backend suite passed 371 tests against disposable databases, including secure HTTPS cookies and CSRF, authenticated SSE and tenant scoping, document uploads, report downloads, launcher routing and Supabase key selection. Frontend ESLint, TypeScript, 198 unit tests and the standalone production build passed. The temporary loopback standalone server returned HTTP 200 for the login and health routes and HTTP 401 for anonymous access to the protected auth route.
+
+The read-only cloud check validated the direct Neon identity and TLS, three pooled connections plus one overflow with pre-ping, zero active simulators and all ten Supabase PDF checksums. The existing local and cloud datasets were preserved.
+
+The source includes an nginx configuration test in the Docker image build. Docker and WSL were unavailable on this host. Linux image execution and peak memory below 512 MiB remain unverified, as do the actual Render ingress and cold-start flows. Render was not deployed. [Render configuration](FREE_DEPLOYMENT_RENDER.md) · [Release gates](FREE_DEPLOYMENT_RELEASE_GATES.md)

@@ -34,7 +34,8 @@ class Settings(BaseSettings):
     document_max_pdf_pages: int = Field(default=0, ge=0, le=1000)
     storage_backend: Literal["local", "supabase"] = "local"
     supabase_url: str | None = None
-    supabase_service_role_key: str | None = None
+    supabase_secret_key: str | None = Field(default=None, repr=False)
+    supabase_service_role_key: str | None = Field(default=None, repr=False)
     supabase_storage_bucket: str = "finsight-private"
     storage_max_object_bytes: int = Field(default=32 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
     redis_url: str = "redis://localhost:6379/0"

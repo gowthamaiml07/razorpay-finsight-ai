@@ -8,7 +8,8 @@ Use backend/.env.render.example and frontend/.env.vercel.example as sanitized in
 | BACKEND_CORS_ORIGINS | Backend. Exact HTTPS frontend origin, with no trailing slash. |
 | ENVIRONMENT / AUTH_COOKIE_SECURE | Backend. production / true. |
 | STORAGE_BACKEND | Backend. supabase on Render and local for development. |
-| SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY | Backend. Project HTTPS origin and the private service_role credential. |
+| SUPABASE_URL / SUPABASE_SECRET_KEY | Backend. Project HTTPS origin and the server-side secret API key. |
+| SUPABASE_SERVICE_ROLE_KEY | Backend. Optional legacy service_role JWT fallback when SUPABASE_SECRET_KEY is unset. |
 | SUPABASE_STORAGE_BUCKET / STORAGE_MAX_OBJECT_BYTES | Backend. finsight-private and 33554432 by default. |
 | DATABASE_POOL_SIZE / DATABASE_MAX_OVERFLOW | Backend. 3 and 1. |
 | DOCUMENT_MAX_PDF_PAGES | Backend. 12 in the Render profile. |

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
+from httpx import URL
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
@@ -145,6 +146,37 @@ def test_wrong_password_and_opaque_session_storage(
         ) == 0
 
     assert unauthenticated_client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_same_origin_https_login_csrf_and_logout(
+    unauthenticated_client: TestClient,
+    test_session_factory: sessionmaker[OrmSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    origin = "https://finsight-test.onrender.com"
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(settings, "auth_cookie_secure", True)
+    monkeypatch.setattr(settings, "backend_cors_origins", origin)
+    unauthenticated_client.base_url = URL(origin)
+    _, email = _create_user(test_session_factory)
+
+    denied = _login(unauthenticated_client, email, origin="https://other.onrender.com")
+    assert denied.status_code == 403
+    signed_in = _login(unauthenticated_client, email, origin=origin)
+    assert signed_in.status_code == 200
+    session_cookie = next(
+        val.lower() for val in signed_in.headers.get_list("set-cookie")
+        if val.startswith(f"{session_service.SESSION_COOKIE}=")
+    )
+    assert "; secure" in session_cookie and "; httponly" in session_cookie
+    assert "; samesite=lax" in session_cookie and "; domain=" not in session_cookie
+    assert unauthenticated_client.get("/api/v1/auth/me").status_code == 200
+
+    logout_path = "/api/v1/auth/logout"
+    assert unauthenticated_client.post(logout_path, headers={"Origin": origin}).status_code == 403
+    logout = _unsafe(unauthenticated_client, "POST", logout_path, origin=origin)
+    assert logout.status_code == 200
+    assert unauthenticated_client.get("/api/v1/auth/me").status_code == 401
 
 
 def test_csrf_and_origin_are_required_for_unsafe_requests(
