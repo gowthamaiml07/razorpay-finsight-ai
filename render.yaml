@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: finsight-api
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile.same-origin
+    healthCheckPath: /ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: finsight-private
+      - key: DATABASE_POOL_SIZE
+        value: "3"
+      - key: DATABASE_MAX_OVERFLOW
+        value: "1"
+      - key: BACKGROUND_BATCH_SIZE
+        value: "12"
+      - key: GEMINI_MAX_OUTPUT_TOKENS
+        value: "1024"
+      - key: RAG_MAX_CANDIDATES
+        value: "100"
+      - key: DOCUMENT_MAX_PDF_PAGES
+        value: "12"
+      - key: SSE_MAX_CONNECTIONS
+        value: "8"
+      - key: SSE_POLL_INTERVAL_MS
+        value: "1000"
+      - key: SIMULATION_ENABLE_ON_STARTUP
+        value: "false"
+      - key: SIMULATION_MAX_WORKERS
+        value: "1"
+      - key: SIMULATION_MAX_RUNTIME_MINUTES
+        value: "5"
+      - key: SIMULATION_MAX_TRANSACTIONS_PER_RUN
+        value: "100"
+      - key: GEMINI_FREE_TIER_ONLY
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_MAX_RETRIES
+        value: "1"
+      - key: GEMINI_REQUESTS_PER_MINUTE
+        value: "5"
+      - key: GEMINI_REQUESTS_PER_DAY
+        value: "40"

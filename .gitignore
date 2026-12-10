@@ -1,0 +1,71 @@
+# .gitignore
+
+## Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+## Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+## Environment
+.env
+.env.local
+.env.*.local
+
+## Data and storage
+data/processed/*
+data/raw/*
+storage/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!storage/.gitkeep
+
+## Test artifacts
+.phase24-e2e-*/
+playwright-report/
+test-results/
+coverage/
+htmlcov/
+
+## OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Deployment secrets, exports and machine-local state
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.dump
+*.sql.gz
+*.backup
+*.log
+*.zip
+**/*credentials*.json
+**/secrets/
+**/.auth/
+*.sqlite*
+!.env.render.example
+!.env.vercel.example
+!.env.neon.example
+!.env.supabase.example
+!.env.gemini.example
+data/manifests/
+backend/storage/
+*.sql
+*.bak
+*.7z
+*.tar
+*.tar.gz
+*.tmp
