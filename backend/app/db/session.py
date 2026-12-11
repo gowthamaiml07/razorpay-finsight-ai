@@ -1,10 +1,28 @@
 ﻿from collections.abc import Generator
 
-from sqlalchemy import create_engine, text
+import socket
+
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
+
+
+def _connect_ipv4(dialect, _connection_record, args, params):
+    host = params["host"]
+    try:
+        records = socket.getaddrinfo(host, params.get("port", 5432), socket.AF_INET, socket.SOCK_STREAM)
+    except OSError:
+        raise OperationalError(None, None, OSError("PostgreSQL IPv4 DNS lookup failed.")) from None
+    addresses = list(dict.fromkeys(record[4][0] for record in records))[:2]
+    if not addresses:
+        raise OperationalError(None, None, OSError("PostgreSQL IPv4 DNS lookup returned no addresses."))
+    # libpq dials hostaddr and uses the paired hostname for certificate verification and SNI.
+    return dialect.connect(*args, **{
+        **params, "host": ",".join([host] * len(addresses)), "hostaddr": ",".join(addresses),
+    })
 
 
 def create_database_engine(url: str | None = None) -> Engine:
@@ -15,7 +33,7 @@ def create_database_engine(url: str | None = None) -> Engine:
     }
     if database_url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
-    return create_engine(
+    database_engine = create_engine(
         database_url,
         connect_args=connect_args,
         pool_pre_ping=True,
@@ -27,6 +45,9 @@ def create_database_engine(url: str | None = None) -> Engine:
         hide_parameters=True,
         future=True,
     )
+    if settings.database_ipv4_only and database_engine.url.drivername == "postgresql+psycopg" and database_engine.url.host:
+        event.listen(database_engine, "do_connect", _connect_ipv4)
+    return database_engine
 
 
 engine = create_database_engine()
@@ -61,6 +82,10 @@ def probe_database(url: str | None = None) -> tuple[int, str]:
     try:
         with probe_engine.connect() as connection:
             probe = connection.execute(text("SELECT 1, current_database()")).one()
+            if settings.environment == "production":
+                versioned = connection.scalar(text("SELECT EXISTS (SELECT 1 FROM public.alembic_version)"))
+                if not versioned or probe[1] != probe_engine.url.database:
+                    raise OSError("The expected database identity or Alembic schema was not verified.")
             return int(probe[0]), str(probe[1])
     finally:
         if url:

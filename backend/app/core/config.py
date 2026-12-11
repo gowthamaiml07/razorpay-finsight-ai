@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     database_pool_timeout_seconds: float = Field(default=30.0, gt=0)
     database_pool_recycle_seconds: int = Field(default=1800, ge=0)
     database_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    database_ipv4_only: bool = False
     database_statement_timeout_seconds: float = Field(default=30.0, gt=0)
     database_echo: bool = False
     background_batch_size: int = Field(default=0, ge=0, le=100)

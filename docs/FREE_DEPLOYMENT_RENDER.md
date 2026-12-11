@@ -16,7 +16,7 @@
 
 `render.yaml` supplies the fixed values. When configuring the service manually, copy the fixed settings from the [Render environment template](../backend/.env.render.example). Supply these values in the Render backend environment:
 
-- `DATABASE_URL` uses the existing direct Neon URL with the `postgresql+psycopg` scheme and `sslmode=verify-full&sslrootcert=system&channel_binding=require`.
+- `DATABASE_URL` uses the direct Neon URL with the `postgresql+psycopg` scheme and `sslmode=verify-full&sslrootcert=/etc/ssl/certs/ca-certificates.crt&channel_binding=require`. Keep the original Neon hostname and URL-encoded credential fields. Do not include `hostaddr` in the URL.
 - `BACKEND_CORS_ORIGINS` is the exact public `https://<service>.onrender.com` origin without a trailing slash.
 - `SUPABASE_URL` is the HTTPS project origin and `SUPABASE_SECRET_KEY` is the server-side key. The fixed bucket is `finsight-private`.
 - `GEMINI_API_KEY` enables live Gemini requests with the configured free-tier model. The application can start with deterministic fallback when this key is absent.
@@ -38,4 +38,12 @@ Measure idle startup, uploads, PDF rendering/OCR, report exports, RAG and concur
 ## Verification limits
 
 The standalone Next.js production build and Windows loopback smoke passed. Tests exercised the generated nginx port and routing, the single-origin HTTPS cookie and CSRF flow, stored file access and the mock Supabase headers. Docker and WSL were unavailable, so the Linux image, non-root nginx runtime and combined 512 MiB workload remain unverified. Hosted checks must cover cold start, secure login/logout, SSE reconnect/replay, uploads and report downloads over the real Render ingress. Provision the cloud demo viewer before hosted sign-in verification.
+
+## Phase 25E.2 recovery
+
+The failed deploy reached nginx on port 10000, but the reported Neon IPv6 connection failed with a network-unreachable error and `/ready` did not pass. The available deploy excerpt does not identify what happened to any IPv4 attempts. Keep the direct Neon endpoint. It accepted the application's startup statement timeout in the read-only verification. The pooled endpoint rejected that startup parameter.
+
+For an existing manually configured service, add `DATABASE_IPV4_ONLY=true`, `DATABASE_CONNECT_TIMEOUT_SECONDS=4` and `DATABASE_POOL_TIMEOUT_SECONDS=3`. Keep the pool at three plus one overflow. The application resolves A records for each new physical connection and supplies their addresses to libpq while retaining the Neon hostname for TLS and SNI. Before launching the API the process makes at most three database checks. Readiness continues to fail while the expected database or its Alembic schema is unavailable.
+
+Keep `BACKEND_CORS_ORIGINS=https://razorpay-finsight-ai.onrender.com`, `AUTH_COOKIE_SECURE=true`, `SIMULATION_ENABLE_ON_STARTUP=false`, health check `/ready` and auto-deploy off. Render supplies `PORT`. Rotate the exposed database password, Supabase secret and Gemini key before entering replacement values in the Render dashboard. [Recovery details and redeployment sequence](PHASE25E_2_DEPLOYMENT_RECOVERY.md)
 

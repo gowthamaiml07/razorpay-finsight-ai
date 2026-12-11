@@ -22,6 +22,7 @@ Phase 14 scope (complete): premium database-backed alert intelligence and anomal
 - Phase 24.1A covers deterministic conversation context, follow-up resolution, and response depth in the existing Assistant. Track current verification in `docs/PHASE24_1A_FINAL_SIGNOFF.md`. Run mutation-based Assistant verification only in the verified Phase 24 disposable clone. Phase 24.1B is authorized. Track the dynamic response engine in `docs/PHASE24_1B_COMPLETION_AUDIT.md`. Phase 24.1C and Phase 25 require explicit approval.
 
 - Phase 24 hardening is complete, with final sign-off tracked in `docs/PHASE24_FINAL_SIGNOFF.md`. Mutation-based Playwright verification must use the restored disposable database, workspace storage and loopback services verified by `scripts/run_phase24_isolated_e2e.py`. Development services stay on 3000 and 8010, PostgreSQL on 5432, and port 8000 remains untouched. Phase 24.1 and Phase 25 each require explicit approval.
+- Phase 25E.2 tracks the Render connectivity recovery in `docs/PHASE25E_2_DEPLOYMENT_RECOVERY.md`. Preserve certificate verification, channel binding and read-only cloud verification. The corrected commit requires explicit approval before push or redeployment.
 
 - Frontend: Next.js App Router, strict TypeScript, Tailwind CSS, shadcn-style accessible components, Lucide, Recharts, TanStack Query/Table, Zod.
 - Backend: FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2, PostgreSQL, Redis where required, versioned REST APIs and SSE. PostgreSQL is the Phase 02 source of truth; all merchant-owned financial records include `merchant_id`.

@@ -22,3 +22,7 @@ Private Supabase setup, ten synthetic document uploads with persisted Neon mappi
 ## Phase 25E.1 status
 
 The release has a standalone production build, local HTTPS application authentication tests, launcher checks and a read-only Neon and Supabase check. The database pool was three plus one, with pre-ping enabled. Neon reported zero active simulators, and all ten stored PDFs matched their Neon checksums. The remaining gates are Linux container startup and peak memory, then hosted authentication, SSE, uploads and downloads. [Exact Render configuration](FREE_DEPLOYMENT_RENDER.md)
+
+## Phase 25E.2 recovery gate
+
+Rotate exposed provider credentials, obtain the complete sanitized Render logs if available, and keep auto-deploy off. The next authorized deploy must verify the IPv4 connection path from Render, `/ready`, startup logs and the combined 512 MiB Linux workload. [Recovery procedure](PHASE25E_2_DEPLOYMENT_RECOVERY.md)

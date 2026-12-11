@@ -14,7 +14,7 @@ The runner sets certificate verification to `verify-full` with the local CA bund
 
 ## Render handoff
 
-When Render setup is authorized, enter `DATABASE_URL` in the backend secret store. Use the direct Neon endpoint and the `postgresql+psycopg` driver prefix. Set the connection query parameters to `sslmode=verify-full&sslrootcert=system&channel_binding=require`. Use Render's system trust store for Linux. The Render profile uses `DATABASE_POOL_SIZE=3`, `DATABASE_MAX_OVERFLOW=1` and connection liveness checks. Keep the URL out of frontend settings and build arguments. [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
+When Render setup is authorized, enter `DATABASE_URL` in the backend secret store. Use the direct Neon endpoint and the `postgresql+psycopg` driver prefix. Set the connection query parameters to `sslmode=verify-full&sslrootcert=/etc/ssl/certs/ca-certificates.crt&channel_binding=require`. The Render profile uses `DATABASE_POOL_SIZE=3`, `DATABASE_MAX_OVERFLOW=1` and connection liveness checks. Keep the URL out of frontend settings and build arguments. [Render configuration](FREE_DEPLOYMENT_RENDER.md) · [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
 
 ## Supabase handoff
 

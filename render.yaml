@@ -29,6 +29,12 @@ services:
         value: "3"
       - key: DATABASE_MAX_OVERFLOW
         value: "1"
+      - key: DATABASE_IPV4_ONLY
+        value: "true"
+      - key: DATABASE_CONNECT_TIMEOUT_SECONDS
+        value: "4"
+      - key: DATABASE_POOL_TIMEOUT_SECONDS
+        value: "3"
       - key: BACKGROUND_BATCH_SIZE
         value: "12"
       - key: GEMINI_MAX_OUTPUT_TOKENS

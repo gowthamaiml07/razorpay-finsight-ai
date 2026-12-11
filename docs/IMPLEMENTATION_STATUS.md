@@ -1701,3 +1701,7 @@ The foundation is ready: routes, design system, typed APIs, health integration, 
 ## Phase 25A.1 free deployment blocker resolution
 
 The selected deployment uses one Render HTTPS origin for Next.js and FastAPI. The reduced isolated seed passed 23 financial checks and occupied 40,597,171 bytes. The backend passed 367 tests. The frontend passed 198 unit tests, lint, TypeScript and the standalone production build. Development services remain running with the simulator stopped. The constrained Linux image, hosted authentication, SSE, Neon, private Supabase storage and unbilled Gemini verification remain release gates. See [execution checkpoint](FREE_DEPLOYMENT_EXECUTION_CHECKPOINT.md) and [release gates](FREE_DEPLOYMENT_RELEASE_GATES.md).
+
+## Phase 25E.2 Render recovery
+
+The failed Render deploy reported a Neon IPv6 network-unreachable error and failed readiness. The missing full logs leave the Render-side IPv4 outcome unconfirmed. The corrected deployment profile resolves IPv4 dynamically while retaining the direct Neon hostname and certificate verification, uses a bounded startup preflight, and checks the migrated database in readiness. Backend 377 tests, frontend 198 tests, ESLint, TypeScript, the standalone build, 23 read-only financial checks and ten private Supabase PDF checksums passed. Render ingress, cold-start behavior and Linux memory remain unverified. [Deployment recovery](PHASE25E_2_DEPLOYMENT_RECOVERY.md)
